@@ -1,5 +1,5 @@
 <p>
-  <img src="https://github.com/EGA-archive/beacon-data-tools/blob/develop/files/Beacon-DT.png" alt="Beacon Data Tools" width="200">
+  <img src="https://github.com/EGA-archive/beacon-data-tools/blob/main/files/Beacon-DT.png" alt="Beacon Data Tools" width="200">
 </p>
 
 # Beacon Data Tools
@@ -81,7 +81,7 @@ The general conversion workflow is:
 4. Generate BFF JSON documents or populate the MongoDB database.
 5. Deploy or update your Beacon v2 instance using the generated data.
 
-![Beacon Data Tools architecture](https://github.com/EGA-archive/beacon-data-tools/blob/develop/files/beacon-data-tools-MAR25.png)
+![Beacon Data Tools architecture](https://github.com/EGA-archive/beacon-data-tools/blob/main/files/beacon-data-tools-MAR25.png)
 
 # Installation
 
