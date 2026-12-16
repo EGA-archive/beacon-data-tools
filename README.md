@@ -1,4 +1,6 @@
-![Beacon Data Tools](https://github.com/EGA-archive/beacon-data-tools/blob/develop/files/Beacon-DT.png)
+<p align="center">
+  <img src="https://github.com/EGA-archive/beacon-data-tools/blob/develop/files/Beacon-DT.png" alt="Beacon Data Tools" width="200">
+</p>
 
 # Beacon Data Tools
 
