@@ -18,7 +18,7 @@ Beacon Data Tools is the successor to the original [Beacon RI Tools](https://git
 - [Data Conversion Workflow](#data-conversion-workflow)
 - [Installation](#installation)
 - [Configuration](#configuration)
-- [Command-Line Reference](#command-line-reference)
+- [Main Tools Commands](#command-line-reference)
 - [Usage Guide](#usage-guide)
   - [Converting CSV Files](#converting-csv-files)
   - [Converting VCF Files](#converting-vcf-files)
@@ -262,7 +262,7 @@ database_uri = 'mongodb+srv://<username>:<password>@<cluster>/<database>'
 
 When using a connection URI, make sure the connection string contains the correct authentication and database information.
 
-# Command-Line Reference
+# Main Tools commands
 
 Most configuration parameters can also be supplied directly through command-line arguments when executing the conversion scripts.
 
@@ -399,7 +399,7 @@ parser.add_argument('-d', '--datasetId', default=conf.datasetId)
 Updates existing Beacon records in MongoDB.
 
 ```python
-parser.add_argument('-f', '--file', default=conf.output_docs_folder+'update.json')
+parser.add_argument('-f', '--file', default=conf.output_docs_folder+'test.json')
 parser.add_argument('-r', '--recordType', default=conf.record_type)
 parser.add_argument('-c', '--collection', default=conf.collection_name)
 ```
