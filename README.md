@@ -1,4 +1,4 @@
-<p align="center">
+<p>
   <img src="https://github.com/EGA-archive/beacon-data-tools/blob/develop/files/Beacon-DT.png" alt="Beacon Data Tools" width="200">
 </p>
 
@@ -112,7 +112,7 @@ From the repository root directory, execute:
 docker compose up -d --build
 ```
 
-During the first build, the tools download the reference genome resources required by `refgenDetector`. These resources are stored in a local `refgen-data` volume.
+During the first build, the tools download the reference genome resources required by [`refgenDetector`](https://github.com/EGA-archive/refgenDetector). These resources are stored in a local `refgen-data` volume.
 
 **Disk space requirement:** The reference genome resources can occupy several gigabytes of storage. Make sure sufficient disk space is available before starting the installation.
 
@@ -839,7 +839,13 @@ The precise behaviour depends on the record type and the conversion workflow bei
 
 Beacon Data Tools also supports conversion from [Phenopackets v2](https://phenopacket-schema.readthedocs.io/).
 
-This functionality converts Phenopackets into Beacon Friendly Format documents for the following Beacon models:
+To deploy the needed container for converting phenopackets, execute the following command:
+
+```bash
+docker compose up -d --build phenopackets-to-BFF
+```
+
+This functionality converts Phenopackets into Beacon Friendly Format documents for the following GA4GH default Beacon model entry type:
 
 - Biosamples
 - Individuals
