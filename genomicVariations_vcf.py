@@ -28,14 +28,6 @@ GENOMIC_VARIATIONS_SCHEMA = os.path.join(
     "genomicVariations.json"
 )
 
-POPULATIONS_FILE = os.path.join(
-    BASE_DIR,
-    "pipelines",
-    "default",
-    "templates",
-    "populations.json"
-)
-
 TEMPLATE_FILE = os.path.join(
     BASE_DIR,
     "pipelines",
@@ -76,13 +68,6 @@ db = build_mongo_database()
 
 with open(GENOMIC_VARIATIONS_SCHEMA) as json_file:
     dict_properties = json.load(json_file)
-
-try:
-    with open(POPULATIONS_FILE) as pipeline_file:
-        pipeline = json.load(pipeline_file)
-except Exception:
-    pipeline = None
-    print('pipelines/default/templates/populations.json not found, VCF is being processed without AF reads')
 
 try:
     with open(TEMPLATE_FILE) as template_file:
@@ -213,6 +198,18 @@ def generate(dict_properties, args):
                 writer.close()
 
 def _generate(dict_properties, args, variants_writer, case_level_writer):
+    POPULATIONS_FILE = os.path.join(
+        BASE_DIR,
+        args.populations
+    )
+    pipeline=None
+    if args.alleleFrequency == True:
+        try:
+            with open(POPULATIONS_FILE) as pipeline_file:
+                pipeline = json.load(pipeline_file)
+        except Exception:
+            pipeline = None
+            print('{} not found, VCF is being processed without AF reads'.format(args.populations))
     if args.scanAndDelete == True and args.json == False:
         db.genomicVariations.delete_many({})
         print("Deleted all pre-existing variants in the database")
@@ -854,17 +851,13 @@ def _parse_args():
     parser.add_argument('-j', '--json', default=False, action=argparse.BooleanOptionalAction)
     parser.add_argument('-jl', '--jsonl', default=False, action=argparse.BooleanOptionalAction)
     parser.add_argument('-i', '--input', default="files/vcf/files_to_read/*.vcf.gz")
+    parser.add_argument('-p', '--populations', default="pipelines/default/templates/populations.json")
     parser.add_argument('-ac', '--alleleCounts', default=conf.populations_by_allele_counts, action=argparse.BooleanOptionalAction)
     parser.add_argument('-af', '--alleleFrequency', default=conf.only_process_reads_with_allele_frequency, action=argparse.BooleanOptionalAction)
     parser.add_argument('-rg', '--referenceGenome', default=None, choices=["hg18", "GRCh37", "GRCh38" ,"T2T", None])
     parser.add_argument('-del', '--scanAndDelete', default=conf.scan_and_delete_variants_before_processing, action=argparse.BooleanOptionalAction)
 
     return parser.parse_args()
-
-
-
-
-
 
 if __name__ == '__main__':
     args = _parse_args()
