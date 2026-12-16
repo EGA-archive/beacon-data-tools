@@ -1,65 +1,157 @@
-# Beacon2 RI Tools v2
+![Beacon Data Tools](https://github.com/EGA-archive/beacon-data-tools/blob/develop/files/Beacon-DT.png)
 
-This repository contains the new Beacon2 RI Tools v2, a software created with the main goal of generating BFF data from .csv or .vcf (and probably more types of datafiles in the future). This is based on the first beacon ri tools, a previous and different version that you can find here: [Beacon ri tools v1](https://github.com/EGA-archive/beacon2-ri-tools). The new features for beacon v2.0 are:
+# Beacon Data Tools
 
-* Code Language is written in [Python 3.11](https://www.python.org/downloads/release/python-3110/)
-* The output gain is schemas that suit the very last version of [Beacon v2](https://github.com/ga4gh-beacon/beacon-v2) specifications, and ready to be deployed in a beacon v2 API compliant.
-* This version raises exceptions that serve as a guide for users to know how to fill data correctly into the datasheets, so the final datafiles are correct and compliant with specifications.
-* All the possible combinations of docs that are compliant with specifications can be generated, for example, writing a variation either in LegacyVariation, MolecularVariation or SystemicVariation.
+**Beacon Data Tools** is an open-source Python toolkit designed to convert biomedical and genomic data into **Beacon Friendly Format (BFF)** documents, following the [GA4GH Beacon v2 specifications](https://github.com/ga4gh-beacon/beacon-v2).
+
+The tool simplifies the preparation and population of [Beacon v2](https://github.com/ga4gh-beacon/beacon-v2) instances by supporting multiple input formats, validating data against Beacon schemas, and generating compliant JSON documents ready for integration into a Beacon database.
+
+Beacon Data Tools is the successor to the original [Beacon RI Tools](https://github.com/EGA-archive/beacon-data-tools), introducing an updated architecture, improved validation mechanisms, and support for additional data formats and Beacon models.
+
+## Table of Contents
+
+- [Key Features](#key-features)
+- [Supported Input Formats](#supported-input-formats)
+- [Documentation](#documentation)
+- [Data Conversion Workflow](#data-conversion-workflow)
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Command-Line Reference](#command-line-reference)
+- [Usage Guide](#usage-guide)
+  - [Converting CSV Files](#converting-csv-files)
+  - [Converting VCF Files](#converting-vcf-files)
+  - [Converting Phenopackets](#converting-phenopackets)
+  - [Using Custom Beacon Models](#using-custom-beacon-models)
+- [MongoDB Data Management](#mongodb-data-management)
+  - [Data Persistence](#data-persistence)
+  - [Exporting Records](#exporting-records)
+  - [Removing a Dataset](#removing-a-dataset)
+  - [Updating Existing Records](#updating-existing-records)
+- [Important Notes](#important-notes)
+- [Acknowledgements](#acknowledgements)
+
+## Key Features
+
+- **Multiple input formats:** Convert CSV, VCF and Phenopackets data into Beacon Friendly Format (BFF).
+- **Beacon v2 compatibility:** Generate JSON documents compliant with the official Beacon v2 data models and specifications.
+- **Data validation:** Raise informative exceptions to help users identify and correct errors in their input files before generating the final documents.
+- **Flexible data models:** Support all seven standard Beacon entry types, as well as custom Beacon data models.
+- **Comprehensive genomic variation support:** Represent variants using different Beacon variation models, including `LegacyVariation`, `MolecularVariation` and `SystemicVariation`.
+- **VCF processing:** Support reference genome detection, variant annotation parsing, population allele frequencies and case-level data.
+- **MongoDB integration:** Populate Beacon databases, update existing records and manage dataset-specific data.
+- **Docker deployment:** Run the tools in a containerized environment with minimal local setup.
+
+## Supported Input Formats
+
+| Input format | Description | Supported Beacon models |
+|---|---|---|
+| CSV | Metadata and genomic variation conversion | All seven standard entry types |
+| VCF / VCF.GZ | Genomic variant processing | GenomicVariations |
+| Phenopackets v2 | Clinical and phenotypic data conversion | Individuals and Biosamples |
+
+The seven standard Beacon entry types supported through CSV conversion are:
+
+- Analyses
+- Biosamples
+- Cohorts
+- Datasets
+- GenomicVariations
+- Individuals
+- Runs
 
 ## Documentation
 
-Please, go to [B2RI/B2PI docs website](https://b2ri-documentation-demo.ega-archive.org/) to know how to use Beacon RI TOOLS v2.
+For detailed instructions, configuration options, data templates and examples, visit the [CRG Beacon Documentation](https://b2ri-documentation-demo.ega-archive.org/).
 
-## Data conversion process
+For additional information about the Beacon v2 specifications and data models, refer to the official [GA4GH Beacon v2 repository](https://github.com/ga4gh-beacon/beacon-v2).
 
-Beacon r.i tools v2.0 is a package of tools designed to simplify the population of a Beacon v2 mongoDB database.  Currently, the supported input formats are VCF, CSV, and Phenopackets. These formats are converted to BFF (Beacon Friendly Format JSON,  following Beacon v2 official specifications) and inserted into a Beacon database. 
+## Data Conversion Workflow
 
-To create your own Beacon v2 and learn how to populate it visit the official repo of the beacon v2 PI API where you can download all the necessary resources for free.
+Beacon Data Tools converts supported input files into Beacon Friendly Format (BFF), following the official GA4GH Beacon v2 specifications.
 
-![Beacon tools v2 diagram](https://github.com/EGA-archive/beacon-data-tools/blob/main/files/beacon-ri-tools-v2-MAR25.png)
+The resulting JSON documents can be used to populate a Beacon v2 database. The tools also provide integration with MongoDB, allowing users to insert, update and manage Beacon records.
 
-## Installation guide with docker
+The general conversion workflow is:
 
-First of all, clone or download the repository to your computer:
+1. Prepare the input files using the provided templates or supported formats.
+2. Configure the conversion parameters.
+3. Run the appropriate conversion script.
+4. Generate BFF JSON documents or populate the MongoDB database.
+5. Deploy or update your Beacon v2 instance using the generated data.
+
+![Beacon Data Tools architecture](https://github.com/EGA-archive/beacon-data-tools/blob/develop/files/beacon-data-tools-MAR25.png)
+
+# Installation
+
+Beacon Data Tools can be deployed using Docker Compose.
+
+## Prerequisites
+
+Before installing the software, make sure the following tools are available on your system:
+
+- Git
+- Docker
+- Docker Compose
+
+## Clone the repository
+
+Clone the repository and move into the project directory:
+
 ```bash
 git clone https://github.com/EGA-archive/beacon-data-tools.git
+cd beacon-data-tools
 ```
 
-To light up the container with beacon data tools, execute the next command inside the root folder:
+## Build and start the containers
+
+From the repository root directory, execute:
+
 ```bash
 docker compose up -d --build
 ```
 
-At the first build, the files needed for refgenDetector will be downloaded in a volume located at a new refgen-data folder. Beware you will need some disk space at your local system (approximately 100 files of around 100 MB per file).
+During the first build, the tools download the reference genome resources required by `refgenDetector`. These resources are stored in a local `refgen-data` volume.
 
-Once the container is up and running you can start using beacon ri tools v2, congratulations!
+**Disk space requirement:** The reference genome resources can occupy several gigabytes of storage. Make sure sufficient disk space is available before starting the installation.
 
-## Instruction manual
+Once the containers are running, Beacon Data Tools is ready to use.
 
-### Setting configuration and csv file
+To check the status of the containers, execute:
 
-To start using beacon ri tools v2, you have to edit the configuration file [conf.py](https://github.com/EGA-archive/beacon-data-tools/tree/main/conf/conf.py) that you will find inside [conf](https://github.com/EGA-archive/beacon-data-tools/tree/main/conf). Inside this file you will find the next information:
 ```bash
-#### Input and Output files config parameters ####
+docker compose ps
+```
+
+# Configuration
+
+Before running any conversion, configure the parameters in [`conf/conf.py`](https://github.com/EGA-archive/beacon-data-tools/blob/main/conf/conf.py).
+
+The configuration file defines input and output directories, the Beacon entry types to generate, VCF processing options and MongoDB connection settings.
+
+## Configuration file
+
+The following is an example of the configuration parameters:
+
+```python
+# Input and output configuration
 csv_folder = './csv/examples/'
-output_docs_folder='./output_docs/'
-entry_type='all'
+output_docs_folder = './output_docs/'
+entry_type = 'all'
 
-#### VCF Conversion config parameters ####
-only_process_reads_with_allele_frequency=True
-populations_by_allele_counts=True
-datasetId='COVID_pop11_fin_2'
-case_level_data=False
-num_rows=15000000
-verbosity=False
+# VCF conversion configuration
+only_process_reads_with_allele_frequency = True
+populations_by_allele_counts = True
+datasetId = 'COVID_pop11_fin_2'
+case_level_data = False
+num_rows = 15000000
+verbosity = False
 
-### Update record ###
-record_type='genomicVariation' # One between analysis, biosample, cohort, dataset, genomicVariation, individual or run
-collection_name='genomicVariations'
+# Record update configuration
+record_type = 'genomicVariation'
+collection_name = 'genomicVariations'
 
-### MongoDB parameters ###
-database_uri=''
+# MongoDB connection configuration
+database_uri = ''
 database_host = 'mongo'
 database_port = 27017
 database_user = 'root'
@@ -68,67 +160,168 @@ database_name = 'beacon_subject_test'
 database_auth_source = 'admin'
 ```
 
-Please, remember to make the datasetId match the id for your datasets.csv file.
+**Important:** The values above are examples. In particular, configure the database credentials and database name according to your own environment. Do not use example credentials in production deployments.
 
-#### Generic config parameters
-The **csv_folder** variable sets the path of a folder containing all the CSVs that will be converted to BFF. 
+## General configuration parameters
 
-The **output_docs_folder** variable sets the folder where your final .json files (BFF format) will be saved once execution of beacon tools finishes. This folder should always be located within the folder 'output_docs', but subdirectories can be created inside it. e.g output_docs_folder='./output_docs/test1'
+| Parameter | Description |
+|---|---|
+| `csv_folder` | Path to the directory containing the CSV files to be converted. |
+| `output_docs_folder` | Directory where the generated BFF JSON documents will be stored. |
+| `entry_type` | Beacon entry type to convert. Use `all` to process all supported entry types or specify an individual entry type. |
 
-The **entry_type** variable sets the entry type you want to convert the csv file for. The values can be all for all the entry types, or you can specify one of: individuals, biosamples, runs, analyses, genomicVariations, datasets, cohorts.
+The `output_docs_folder` directory must be located inside the `output_docs` directory. Additional subdirectories can be created inside it.
 
-#### VCF conversion config parameters
-* The **only_process_reads_with_allele_frequency** will only insert variants in case there is a population file with AF tags that are found in the variants, so all the variants inserted will always have at least 1 population with an allele frequency value.
-* The **datasetId** needs to match the id of your datasets.csv or datasets.json file. This will add a datasetId field in every record to match the record with the dataset it belongs to.
-* The **case_level_data** is a boolean parameter (True or False) which will relate your variants to the samples they belong to. In case you set this to true, please, read as well the case level data paragraph below.
-* The **num_rows** are the approximate calculation you expect for the total of variants in each vcf there are. Make sure this is greater than the total variants expected. It was automatically calculated before but it was very slow to calculate the total number of variants in the VCF.
-* The **verbosity** will give streaming logs with the reason why a variant has been skipped to be inserted. Recommendation is to leave this as False.
-* The **populations_by_allele_counts** is a variable that, in case populations.json file is active, will read the allele frequencies per allele (if True) or per Genotype (if False).
+For example:
 
-#### Update records parameters
-* The **record_type** is to let the RI Tools what type of entry type you are updating, can be one of analysis, biosample, cohort, dataset, genomicVariation, individual or run.
-* The **collection_name** parameter is to let the RI Tools know what is the name of the collection in MongoDB the record you want to be updated is located at.
-
-#### MongoDB connection settings
-The tools can connect to a standalone MongoDB instance using the legacy host/port fields above, or to a MongoDB cluster by setting `database_uri` to a full connection string such as `mongodb+srv://...`. The `database_name` setting selects the database used for reads and writes.
-
-#### Parsing config parameters from the command line as arguments
-
-All the config parameters can be parsed through command line for each script. Here is the relationship of scripts and their command line arguments:
-
-**jsonschema_to_csv.py**
-```bash
-    print(
-        "Usage:\n"
-        " python jsonschema_to_csv.py "
-        "<schema_url> <output.csv>"
-    )
-    sys.exit(1)
-
-schema_url = sys.argv[1]
-output_csv = sys.argv[2]
+```python
+output_docs_folder = './output_docs/test1/'
 ```
 
-**csv_to_bff.py**
+The `entry_type` parameter accepts `all` or one of the following values:
+
+- `individuals`
+- `biosamples`
+- `runs`
+- `analyses`
+- `genomicVariations`
+- `datasets`
+- `cohorts`
+
+Using `all` processes every supported entry type for the selected model.
+
+## VCF conversion parameters
+
+| Parameter | Description |
+|---|---|
+| `only_process_reads_with_allele_frequency` | If enabled, only processes variants with allele frequency information matching the configured population annotations. |
+| `populations_by_allele_counts` | Determines whether population information is interpreted using allele counts or genotype counts. |
+| `datasetId` | Dataset identifier assigned to the generated records. It must match an existing dataset identifier when linking records to a dataset. |
+| `case_level_data` | Enables the generation of case-level data, linking genomic variations to the samples in which they occur. |
+| `num_rows` | Estimated number of variants expected in each VCF file. Set this higher than the expected number of variants to avoid processing limitations. |
+| `verbosity` | Enables additional logging explaining why individual variants are skipped during processing. |
+
+**Recommendation:** Keep `verbosity = False` during normal processing. Enable it when investigating unexpected conversion results.
+
+The `num_rows` parameter is used to avoid the potentially slow operation of calculating the total number of variants in advance.
+
+## Record update parameters
+
+These parameters are used by the `update_record.py` script.
+
+| Parameter | Description |
+|---|---|
+| `record_type` | Type of Beacon entry being updated. |
+| `collection_name` | MongoDB collection containing the records to update. |
+
+The `record_type` parameter accepts:
+
+- `analysis`
+- `biosample`
+- `cohort`
+- `dataset`
+- `genomicVariation`
+- `individual`
+- `run`
+
+The `collection_name` must match the corresponding MongoDB collection.
+
+## MongoDB connection settings
+
+Beacon Data Tools supports connecting to a standalone MongoDB instance using host and port parameters, or to a MongoDB cluster using a connection URI.
+
+| Parameter | Description |
+|---|---|
+| `database_uri` | Full MongoDB connection string. Leave empty to use the individual connection parameters. |
+| `database_host` | MongoDB hostname or service name. |
+| `database_port` | MongoDB port. |
+| `database_user` | MongoDB username. |
+| `database_password` | MongoDB password. |
+| `database_name` | Database used for reads and writes. |
+| `database_auth_source` | Authentication database. |
+
+For a standalone MongoDB instance, the connection can be configured using:
+
+```python
+database_uri = ''
+database_host = 'mongo'
+database_port = 27017
+database_user = 'root'
+database_password = 'example'
+database_name = 'beacon'
+database_auth_source = 'admin'
+```
+
+For a MongoDB cluster, configure `database_uri` with the appropriate connection string, for example:
+
+```python
+database_uri = 'mongodb+srv://<username>:<password>@<cluster>/<database>'
+```
+
+When using a connection URI, make sure the connection string contains the correct authentication and database information.
+
+# Command-Line Reference
+
+Most configuration parameters can also be supplied directly through command-line arguments when executing the conversion scripts.
+
+Command-line arguments override the corresponding default configuration values.
+
+## `jsonschema_to_csv.py`
+
+Generates a CSV template from a JSON schema.
+
 ```bash
+python jsonschema_to_csv.py <schema_url> <output.csv>
+```
+
+Arguments:
+
+| Argument | Description |
+|---|---|
+| `schema_url` | URL of the JSON schema used to generate the template. |
+| `output.csv` | Destination CSV file. |
+
+## `csv_to_bff.py`
+
+Converts CSV files into Beacon Friendly Format JSON documents.
+
+```python
 parser.add_argument('-o', '--output', default=output_docs_folder)
 parser.add_argument('-d', '--datasetId', default=datasetId)
 parser.add_argument('-i', '--input', default=csv_folder)
 parser.add_argument('-m', '--model', default='ga4gh')
 parser.add_argument('-e', '--entry_type', default=entry_type)
 ```
-Note: all is now available for any type of model.
 
-**genomicVariations_postprocessing.py**
-```bash
+| Argument | Description |
+|---|---|
+| `-o`, `--output` | Output directory for generated BFF documents. |
+| `-d`, `--datasetId` | Dataset identifier. |
+| `-i`, `--input` | Input CSV directory or file. |
+| `-m`, `--model` | Beacon data model to use. Defaults to `ga4gh`. |
+| `-e`, `--entry_type` | Beacon entry type to convert. |
+
+The `all` option is available for any supported model.
+
+## `genomicVariations_postprocessing.py`
+
+Performs post-processing of genomic variation data.
+
+```python
 parser.add_argument('-i', '--input', default=conf.csv_folder)
 parser.add_argument('-d', '--datasetId', default=conf.datasetId)
 ```
 
-**genomicVariations_vcf.py**
+| Argument | Description |
+|---|---|
+| `-i`, `--input` | Input directory or file. |
+| `-d`, `--datasetId` | Dataset identifier. |
 
-For the genomic variations, there is one additional argument that you can't set by the configuration file, only by the command line, which is --referenceGenome. This argument, while included with a value at the execution time, will bypass the usage of refgendetector and will define the assembly of the vcf by the input value of this argument. There are only 4 values allowed which are hg18, GRCh37, GRCh38 and T2T.
-```bash
+## `genomicVariations_vcf.py`
+
+Converts VCF files into Beacon genomic variation records.
+
+```python
 parser.add_argument('-o', '--output', default=conf.output_docs_folder)
 parser.add_argument('-d', '--datasetId', default=conf.datasetId)
 parser.add_argument('-c', '--caseLevelData', default=conf.case_level_data, action=argparse.BooleanOptionalAction)
@@ -139,11 +332,37 @@ parser.add_argument('-jl', '--jsonl', default=False, action=argparse.BooleanOpti
 parser.add_argument('-i', '--input', default="files/vcf/files_to_read/*.vcf.gz")
 parser.add_argument('-ac', '--alleleCounts', default=conf.populations_by_allele_counts, action=argparse.BooleanOptionalAction)
 parser.add_argument('-af', '--alleleFrequency', default=conf.only_process_reads_with_allele_frequency, action=argparse.BooleanOptionalAction)
-parser.add_argument('-rg', '--referenceGenome', default=None, choices=["hg18", "GRCh37", "GRCh38" ,"T2T", None])
+parser.add_argument('-rg', '--referenceGenome', default=None, choices=["hg18", "GRCh37", "GRCh38", "T2T", None])
 ```
 
-**individuals_to_cohorts_csv.py**
-```bash
+| Argument | Description |
+|---|---|
+| `-o`, `--output` | Output directory. |
+| `-d`, `--datasetId` | Dataset identifier. |
+| `-c`, `--caseLevelData` | Enables or disables case-level data generation. |
+| `-n`, `--numRows` | Estimated number of variants in the VCF. |
+| `-v`, `--verbosity` | Enables or disables detailed processing logs. |
+| `-j`, `--json` | Generates BFF JSON files directly instead of inserting variants into MongoDB. |
+| `-jl`, `--jsonl` | Generates JSON Lines output. This option also enables JSON output. |
+| `-i`, `--input` | Input VCF file or wildcard pattern matching multiple VCF files. |
+| `-ac`, `--alleleCounts` | Enables allele-count-based population processing. |
+| `-af`, `--alleleFrequency` | Enables allele frequency filtering. |
+| `-rg`, `--referenceGenome` | Manually specifies the reference genome assembly. |
+
+The `--referenceGenome` argument accepts the following values:
+
+- `hg18`
+- `GRCh37`
+- `GRCh38`
+- `T2T`
+
+When provided, this argument bypasses `refgenDetector` and forces the specified reference genome assembly.
+
+## `individuals_to_cohorts_csv.py`
+
+Generates Beacon cohort records from individual information.
+
+```python
 parser.add_argument('-i', '--input', default=conf.csv_folder)
 parser.add_argument('-o', '--output', default=conf.output_docs_folder+'cohorts.json')
 parser.add_argument('-d', '--datasetId', default=conf.datasetId)
@@ -152,82 +371,352 @@ parser.add_argument('-n', '--cohortName', default='cohortName')
 parser.add_argument('-t', '--cohortType', default='user-defined')
 ```
 
-**remove_dataset.py**
-```bash
+| Argument | Description |
+|---|---|
+| `-i`, `--input` | Input directory or file. |
+| `-o`, `--output` | Output file. |
+| `-d`, `--datasetId` | Dataset identifier. |
+| `-c`, `--cohortId` | Cohort identifier. |
+| `-n`, `--cohortName` | Cohort name. |
+| `-t`, `--cohortType` | Cohort type. |
+
+## `remove_dataset.py`
+
+Removes a dataset and its associated records from the Beacon database.
+
+```python
 parser.add_argument('-d', '--datasetId', default=conf.datasetId)
 ```
 
-**update_record.py**
-```bash
+| Argument | Description |
+|---|---|
+| `-d`, `--datasetId` | Identifier of the dataset to remove. |
+
+## `update_record.py`
+
+Updates existing Beacon records in MongoDB.
+
+```python
 parser.add_argument('-f', '--file', default=conf.output_docs_folder+'update.json')
 parser.add_argument('-r', '--recordType', default=conf.record_type)
 parser.add_argument('-c', '--collection', default=conf.collection_name)
 ```
 
-#### Notes
+| Argument | Description |
+|---|---|
+| `-f`, `--file` | JSON file containing the records to update. |
+| `-r`, `--recordType` | Type of Beacon record. |
+| `-c`, `--collection` | MongoDB collection containing the records. |
 
-> [!WARNING]
-> **Each run now starts a fresh output.** Previously a second `--json` run appended to the file left by the first, silently accumulating duplicate variants. **If you were relying on that append behaviour, write each run to its own `--output` directory.**
+# Usage Guide
 
-- `json` parameter, if present, will convert the vcf variants into BFF json directly (not to mongoDB). This can generate a very big file, so, if you don't have a lot of space in your disk, consider to not use it.
+## Converting CSV Files
 
-- The records are streamed to disk through a single open file handle, in batches, rather than one file append per variant, and each batch is serialised in one go. Documents are written compactly, without padding whitespace.
+Beacon Data Tools supports CSV conversion for any model and Beacon entry types.
 
-- The **jsonl** parameter writes JSON Lines (one compact BFF document per line, in `genomicVariations.jsonl`), and implies `--json`. This is the more robust format for very large VCFs: it is append-safe, streamable line by line, and `mongoimport` reads it without `--jsonArray`.
+The CSV templates can be found in the [`csv/templates`](https://github.com/EGA-archive/beacon-data-tools/tree/main/csv/templates) directory.
 
-Note: All the output arguments expect a directory path, and file expect a file path. Input arguments expect either directory or filepath except for the input path of genomicVariations_vcf script, that the path has to be to a file terminated in .vcf.gz. You can use a wildcard (*) for specifying that you want to parse all the vcfs of the folder, e.g. "path/to/your/folder/*.vcf.gz". Note that if the folder is not volumed and the vcf is a large file, it can make docker run out of space when building. For the rest of the scripts, if you input a filepath it has to terminate in .csv. If this is not terminated in .csv or a folder is specified, a default name for a .csv will be completed to find the file (e.g. analyses_csv -> analyses.csv).
+These templates define the column names and data structures expected by the conversion scripts.
 
-### Populating a beacon instance from VCF
+### Preparing CSV files
 
-Populate genomicVaritiatons model from a VCF.
+Before starting the conversion, consider the following requirements:
 
-**Bear in mind that the input VCF must be sorted to improve runtime performance.**
+**1. Column names and structure**
 
-#### Annotated VCFs
-To ensure minimum information is lost, Beacon RI Tools v2 is also compatible with header annotations. 
+Only correctly named fields will be recognized and inserted into Beacon. Column names must match the corresponding templates.
 
-By default, it expects headers annotated by VEP. The parameters that are read from the VEP annotations are:
+**2. Rows and documents**
 
-- UPLOADED_ALLELE: setting the variant type
-- SYMBOL: gene id
-- HGVSp: aminoacid change
-- CONSEQUENCE: molecular effects. 
+Each row represents an independent Beacon document.
 
-However, if your VCF has been annotated with a different tool and you want to keep this information you’ll need to modify /pipelines/default/templates/template.json. Update the key names so they match the ones in your VCF and activate the template to true. (Note that using template.json TRUE will deactivate reading the VEP headers.) 
-This way, once your beacon instance is running, you’ll be able to query it using these fields.
+For example, if `datasets.csv` contains two rows, two independent dataset records will be generated.
 
-#### VCFs need to match an assembly
+If several values belong to the same document, they must be provided in the same row, using the pipe separator (`|`) where multiple values are supported.
 
-Now, RI Tools comes with refgenDetector integration, meaning that any VCF that is read will be analyzed by this tool and an assembly will be inferred. If the VCF has been modified (e.g. a swapped variant) the refgenDetector won't be able to infer the assembly and the VCF won't be processed.
-Note that thanks to that, you don't need to manually point and set in conf which is the reference_genome anymore.
+For example, if several samples contain the same genomic variation, the case-level data can be represented as follows:
 
-#### VCF pipelines for allele frequencies
-
-To include allele frequency (AF) data in your Beacon instance you must configure the [populations.json](https://github.com/EGA-archive/beacon2-ri-tools-v2/tree/main/pipelines/default/templates) file located in the pipelines folder. This file allows Beacon to correctly parse AF-related annotations from the INFO field of your VCF files.
-
-##### Step-by-Step Instructions
-
-1. Enable INFO Field Parsing
-
-By default, Beacon2 RI Tools v2 does not parse the INFO column of your VCF. To extract allele frequency-related values, you need to explicitly define how these annotations are named in your VCF by modifying the populations.json file.
-
-2. Configure populations.json
-
-Set the numberOfPopulations field according to your VCF:
-
-- If no AF data is available, set numberOfPopulations to 0.
-
-- If AF data is present but not separated by sub-populations, use 1 and define a single population (e.g., "Total").
-
-- If multiple populations are present (e.g., stratified by sex or ethnicity), list each population and map their corresponding INFO field annotations.
-
-The population names and annotation keys must exactly match the field names in your VCF’s INFO column.
-
-**Example 1: Single Population with Genotype reads**
-
-For VCF files containing aggregated data (e.g., total population only), your populations.json should look like:
-
+```text
+caseLevelData|biosampleId|caseLevelData|phenotypicEffects|conditionId
+SAMPLE2|SAMPLE3|SAMPLE4|Alzheimer||
 ```
+
+The pipe separator allows multiple values to be associated with the same record. Empty values can be left between separators when appropriate.
+
+**3. JSON fields**
+
+Some fields, such as `info`, contain generic information and accept JSON-formatted data.
+
+For genomic variations, fields such as `copies` and `subjects` may also require JSON-formatted values.
+
+Make sure that JSON values are correctly formatted before running the conversion.
+
+**4. Optional fields**
+
+Not all CSV columns need to be populated.
+
+Some fields are optional, while others are only compatible with specific Beacon schema configurations.
+
+Beacon Data Tools only converts columns containing information. Empty or unused columns can be removed if desired.
+
+If a field contains an invalid value or an incompatible data structure, the conversion will raise an exception.
+
+### Mandatory fields
+
+The fields that are mandatory are the same as the ones that each model specification requires.
+
+**5. Relationships between Individuals, Biosamples and VCF samples for the GA4GH Beacon v2 default model**
+
+The following relationships for the *ga4gh/beacon-v2-default-model* model should be considered when preparing the CSV files:
+
+- The `id` field in Biosamples must match the sample identifiers in the VCF header.
+- The `id` field in Individuals can match or differ from the sample identifiers in the VCF header.
+- The `individualId` field in Biosamples and other entry types must map the Individual to the corresponding sample.
+
+**6. Dataset identifiers**
+
+The `datasetId` in the Datasets collection must match the `datasetId` configured in `conf.py` when using the Beacon Production Implementation environment.
+
+**7. Optional collections**
+
+Not all CSV files need to be provided.
+
+If information for a particular collection is unavailable, the corresponding CSV file can be omitted.
+
+### CSV conversion
+
+Once the CSV files have been prepared, make sure that `conf.py` points to the correct input and output directories.
+
+Execute the following command from the repository root directory:
+
+```bash
+docker exec -it data-tools python csv_to_bff.py
+```
+
+All CSV files contained in the configured `csv_folder` will be processed.
+
+The resulting BFF documents will be generated in the configured `output_docs_folder`.
+
+Files are named according to their corresponding collection, for example:
+
+```text
+output_docs/
+├── analyses.json
+├── biosamples.json
+├── cohorts.json
+├── datasets.json
+├── genomicVariations.json
+├── individuals.json
+└── runs.json
+```
+
+The generated JSON documents can then be imported into a Beacon v2 database.
+
+For instructions on deploying and populating a Beacon instance, refer to the [Beacon v2 Production Implementation API repository](https://github.com/EGA-archive/beacon2-pi-api).
+
+### Using Custom Beacon Models
+
+Beacon Data Tools supports custom Beacon models in addition to the standard GA4GH model.
+
+The `--model` argument in `csv_to_bff.py` specifies which model should be used during conversion.
+
+For example:
+
+```bash
+docker exec -it data-tools python csv_to_bff.py -m EUCAIM
+```
+
+See the [Custom Beacon Models](#using-custom-beacon-models) section for instructions on adding your own schemas.
+
+## Converting VCF Files
+
+Beacon Data Tools supports the conversion of VCF files into Beacon genomic variation records.
+
+The VCF conversion pipeline supports:
+
+- Reference genome detection.
+- Variant annotation extraction.
+- Population allele frequency processing.
+- Genotype and allele count processing.
+- Case-level data generation.
+- Direct BFF JSON export.
+- JSON Lines (JSONL) export.
+- MongoDB insertion.
+
+**Important:** Input VCF files should be sorted to improve processing performance.
+
+### Preparing VCF files
+
+Copy the VCF files you want to process into:
+
+[`files/vcf/files_to_read/`](https://github.com/EGA-archive/beacon-data-tools/tree/main/files/vcf/files_to_read)
+
+The default input pattern is:
+
+```text
+files/vcf/files_to_read/*.vcf.gz
+```
+
+You can also specify a different input file or wildcard pattern using the `--input` argument.
+
+### Running the VCF conversion
+
+To start the conversion, execute:
+
+```bash
+docker exec -it data-tools python genomicVariations_vcf.py
+```
+
+By default, the script reads the VCF files in the configured input directory and inserts the resulting genomic variation records into MongoDB.
+
+You can override the default configuration parameters using command-line arguments.
+
+For example:
+
+```bash
+docker exec -it data-tools python genomicVariations_vcf.py \
+    --datasetId MY_DATASET \
+    --referenceGenome GRCh38
+```
+
+### Generating BFF JSON directly
+
+The VCF conversion script can generate BFF JSON documents directly instead of inserting the variants into MongoDB.
+
+Use the `--json` argument:
+
+```bash
+docker exec -it data-tools python genomicVariations_vcf.py --json
+```
+
+This option generates JSON output directly from the VCF conversion process.
+
+**Disk space consideration:** Large VCF files can generate very large JSON documents. Make sure sufficient disk space is available before enabling this option.
+
+For very large datasets, JSONL output is recommended.
+
+### Generating JSON Lines (JSONL)
+
+The `--jsonl` argument generates JSON Lines output:
+
+```bash
+docker exec -it data-tools python genomicVariations_vcf.py --jsonl
+```
+
+The resulting file is:
+
+```text
+genomicVariations.jsonl
+```
+
+Each line contains one compact BFF document.
+
+JSONL is particularly useful for large VCF files because:
+
+- Documents can be processed line by line.
+- The output can be streamed without loading the entire dataset into memory.
+- It is compatible with MongoDB's `mongoimport` tool without requiring the `--jsonArray` option.
+- It provides a convenient format for processing large genomic datasets.
+
+The `--jsonl` option also enables JSON output.
+
+### VCF output behaviour
+
+The VCF processing pipeline streams documents to disk using a single open file handle and writes data in batches.
+
+Each batch is serialized in one operation, and documents are written in compact form without unnecessary whitespace.
+
+Each new execution starts a fresh output rather than appending to the previous run's output.
+
+**Important:** If you need to preserve the output from multiple executions, use separate output directories for each run.
+
+### VCF Annotations
+
+Beacon Data Tools can extract additional information from annotated VCF files.
+
+By default, the conversion pipeline expects annotations generated by [Ensembl VEP](https://www.ensembl.org/info/docs/tools/vep/index.html).
+
+The following annotation fields are extracted:
+
+| VEP annotation | Purpose |
+|---|---|
+| `UPLOADED_ALLELE` | Determines the variant type. |
+| `SYMBOL` | Gene identifier. |
+| `HGVSp` | Protein-level amino acid change. |
+| `CONSEQUENCE` | Molecular consequence of the variant. |
+
+#### Using custom annotation formats
+
+If your VCF files have been annotated using a different tool, you can configure Beacon Data Tools to extract the corresponding information.
+
+Modify the following file:
+
+```text
+pipelines/default/templates/template.json
+```
+
+Update the annotation key names to match the fields present in your VCF files and activate the template by setting its configuration to `true`.
+
+**Important:** Activating the custom template disables the default VEP annotation parsing.
+
+Once configured, the extracted annotation information can be included in the generated Beacon records and used in subsequent Beacon queries.
+
+### Reference Genome Detection
+
+Beacon Data Tools integrates [refgenDetector](https://github.com/), which automatically analyzes the input VCF files and attempts to identify their reference genome assembly.
+
+This means that, in most cases, users do not need to manually specify the reference genome.
+
+The supported assemblies are:
+
+- hg18
+- GRCh37
+- GRCh38
+- T2T
+
+If a VCF has been modified in a way that prevents reliable reference genome detection, for example by swapping or altering variants, `refgenDetector` may fail to identify the assembly and the file may not be processed.
+
+#### Manually specifying the reference genome
+
+If the reference genome is already known, it can be specified using the `--referenceGenome` command-line argument.
+
+For example:
+
+```bash
+docker exec -it data-tools python genomicVariations_vcf.py --referenceGenome GRCh38
+```
+
+When this argument is provided, the automatic reference genome detection step is bypassed and the specified assembly is used.
+
+### Population Allele Frequencies
+
+To include population allele frequency (AF) information in Beacon, configure the `populations.json` file located in:
+
+```text
+pipelines/default/templates/
+```
+
+This file defines how population-related annotations are extracted from the INFO column of the input VCF.
+
+By default, Beacon Data Tools does not parse the INFO column for population allele frequency information unless the corresponding configuration is enabled.
+
+#### Configuring populations.json
+
+The `numberOfPopulations` field defines how many populations are described in the VCF annotations.
+
+The following configurations are supported:
+
+- **No population information:** Set `numberOfPopulations` to `0`.
+- **Single population:** Set `numberOfPopulations` to `1` and define one population, for example `Total`.
+- **Multiple populations:** Define each population separately and map its corresponding INFO annotations.
+
+Population names and annotation keys must match the information configured in the VCF.
+
+#### Example 1: Single population using genotype counts
+
+For VCF files containing aggregated population information, the configuration can be:
+
+```json
 {
   "numberOfPopulations": 1,
   "source": "The Genome Aggregation Database (gnomAD)",
@@ -246,12 +735,11 @@ For VCF files containing aggregated data (e.g., total population only), your pop
 }
 ```
 
+#### Example 2: Single population using allele counts
 
-**Example 2: Single Population with allele reads**
+For VCF files containing aggregated allele information:
 
-For VCF files containing aggregated data (e.g., total population only), your populations.json should look like:
-
-```
+```json
 {
   "numberOfPopulations": 1,
   "source": "The Genome Aggregation Database (gnomAD)",
@@ -270,11 +758,11 @@ For VCF files containing aggregated data (e.g., total population only), your pop
 }
 ```
 
-**Example 3: Multiple Populations (e.g., by sex) with genotype reads**
+#### Example 3: Multiple populations
 
-For VCFs containing population-stratified annotations:
+For VCF files containing population-stratified annotations, such as data separated by sex:
 
-```
+```json
 {
   "numberOfPopulations": 2,
   "source": "The Genome Aggregation Database (gnomAD)",
@@ -284,7 +772,7 @@ For VCFs containing population-stratified annotations:
       "population": "Males",
       "alleleFrequency": "AF_male",
       "alleleCount": "AC_male",
-      "genotypetHomozygous": "AC_hom_male",
+      "genotypeHomozygous": "AC_hom_male",
       "genotypeHeterozygous": "AC_het_male",
       "genotypeHemizygous": "AC_hemi_male",
       "alleleNumber": "AN_male"
@@ -302,256 +790,421 @@ For VCFs containing population-stratified annotations:
 }
 ```
 
-By properly configuring the populations.json file, you ensure that Beacon can accurately report allele frequencies and related metrics for each population in your dataset.
+### Important considerations
 
-💡 Note: Double-check that the annotation keys (e.g., AF_male, AC_female, etc.) correspond exactly to the field names in the INFO column of your VCF.
+- Make sure the INFO annotation names in `populations.json` exactly match the field names in your VCF files.
+- Split multiallelic variants before processing the VCF to ensure that population information is correctly interpreted.
+- If a specific allele count or genotype count field is not available in your VCF, remove the corresponding entry from the configuration.
+- Set `populations_by_allele_counts` in `conf.py` according to the type of population information you want to process.
+- The `only_process_reads_with_allele_frequency` parameter controls whether variants without matching allele frequency information are skipped.
 
-💡 Note2: For all the information to be correctly read, before processing the VCF split the multiallelic variants. 
+Properly configuring `populations.json` ensures that Beacon Data Tools can extract allele frequencies and related population statistics from your VCF files.
 
-💡 Note3: If your VCF does not include a specific allele count field, delete the corresponding entry.
-      
+### Case-Level Data
 
-#### Converting data from .vcf.gz file
+Case-level data allows genomic variations to be linked to the samples in which they occur.
 
-To convert data from .vcf.gz to .json you will need to copy all the .vcf.gz files you want to convert inside the [files_to_read folder](https://github.com/EGA-archive/beacon-data-tools/tree/main/files/vcf/files_to_read).
+To enable this functionality, set the following parameter in `conf.py`:
 
-```bash
-docker exec -it ri-tools python genomicVariations_vcf.py
-```
-:warning: Before running this script and exporting the documents to .json later on, bear in mind that mongoDB for RI Tools has persistence, meaning that once you generate new records, this will be added to the already existing documents and when trying to export, everything will be exported. If you wish to export records to json just for the VCF you just parsed, remember to clean first the collections that you want to export from.
-
-After that, if needed, export your documents from mongoDB to a .json file using the next command:
-
-```bash
-docker exec ri-tools-mongo mongoexport --jsonArray --uri "mongodb://root:example@127.0.0.1:27017/beacon?authSource=admin" --collection genomicVariations > genomicVariations.json
+```python
+case_level_data = True
 ```
 
+When case-level data is enabled, the conversion generates information in two additional MongoDB collections:
 
-This will generate the final .json file which is in Beacon Friendly Format (BFF). Bear in mind that this time, the file will be saved in the directory you are located, so if you want to save it in the output_docs folder, add it in the path of the mongoexport.
+- `targets`
+- `caseLevelData`
 
-#### Data Persistence in MongoDB
+These collections contain the information required to associate genomic variations with individual samples and their corresponding data.
 
-All parsed variants are inserted into the same MongoDB database (the beacon database by default).
-This means:
+If you intend to export genomic variations for migration to another MongoDB database, remember to export both additional collections as well.
 
-- The data is persistent: once inserted, it remains stored until explicitly deleted.
+See [Exporting Records](#exporting-records) for the corresponding commands.
 
-- If you re-run the conversion command weeks or months later, new variants will be added alongside existing ones in the same collection (genomicVariations).
+### Incremental Loading and Duplicate Prevention
 
-- When exporting with mongoexport, the resulting JSON will include all variants present in the collection, regardless of when they were inserted.
+Beacon Data Tools includes mechanisms to avoid duplicate records when loading data into MongoDB.
 
-If you wish to export only newly processed variants, you can delete the collection before inserting new variants. You can empty the mongoDB by: 
+The conversion scripts have been updated to support repeated data loading without unnecessarily duplicating existing records.
 
-```
-docker exec -it ri-tools-mongo mongosh
-use admin
-db.auth("root","example")
-use beacon
-db.genomicVariations.deleteMany({}) # delete ALL variants
-db.genomicVariations.find({}) # print variants in mongo
-```
+The VCF conversion pipeline also supports incremental loading of case-level data.
 
-###  Populating a beacon instance from CSV files
+When an existing variant is encountered, the conversion prioritizes the variant already stored in the database, while allowing case-level information to be incrementally processed.
 
-The 7 beacon models can be populated from CSVs files: 
+The precise behaviour depends on the record type and the conversion workflow being used.
 
-- Runs
-- Datasets
-- Analyses
-- Cohorts
+## Converting Phenopackets
+
+Beacon Data Tools also supports conversion from [Phenopackets v2](https://phenopacket-schema.readthedocs.io/).
+
+This functionality converts Phenopackets into Beacon Friendly Format documents for the following Beacon models:
+
 - Biosamples
 - Individuals
-- genomicVariations
 
-To convert the metadata to BFF or to save the variants information without a VCF you will need to fill in the CSV [templates](https://github.com/EGA-archive/beacon-data-tools/tree/main/csv/templates). 
+The conversion aims to preserve as much information as possible while mapping Phenopackets properties to the corresponding Beacon v2 fields.
 
-Please, bear in mind the following statements : 
+For a detailed overview of the property mappings, refer to the following spreadsheet:
 
-1. Only “correctly spelled” fields will be inserted into the beacon, respect the column structure and naming of the files inside templates. 
-2. Every new row will be appended to the final output file as a new and independent document. e.g 3. If in dataset.csv you have two rows you will be creating two independent datasets. 
-If your data needs to be appended to the same document, it will have to be separated by ‘ | ‘ and written in the same row. For example, in genomicVariations, if several samples have the same variant you will need to fill in caseLevelData properties as below. Note that you can leave the pipe empty or write the condition multiple times. e.g:
-```
-caseLevelData|biosampleId  caseLevelData|phenotypicEffects|conditionId
-SAMPLE2|SAMPLE3|SAMPLE4    Alzheimer||
-```
+[Beacon + Phenopackets Schemas](https://docs.google.com/spreadsheets/d/1DfkV5BwXzOggDl53-ofi7obnHT4O7J-rtUrnhZH2BiE/edit?gid=474476020#gid=474476020)
 
-4. The info field for each collection is very generic and can be filled with different data, you will need to fill the column data directly with json type data. For copies and subjects for genomicVariations, json data is also needed.
-5. Keep in mind that you don’t need to fill in all the columns. Some are optional, while others belong to specific Beacon specification options and may be incompatible with certain columns. If a column is misfilled, an exception will be raised. Beacon RI Tools v2 will only convert the columns that contain information, the rest can be removed if wanted.
-These are the mandatory fields for each collection:
-- Analyses: id, analysisDate and pipelineName
-- Biosamples: id, biosampleStatus and sampleOriginType
-- Cohorts: id, name and cohortType
-- Datasets: id and name
-- Individuals: id and sex
-- Runs: id, biosampleID and runDate
-6. The id field in Biosamples must match the samples ids in the VCF header.
-7. The id field in Individuals can match or not the samples names in the VCF header. If it doesn’t match the field invidualsId field must be filled in Biosamples, mapping the ids in Individuals and the ids in the VCF.
-8. The datasetId in Datasets must match the datasetId field in the conf.py (this requirement applies only in the Beacon Production Implementation environment).
-9. Finally, remember that not all the different CSVs for the different collections have to be filled up. If a user does not have information for one collection, Beacon will not complain.
+### Mapping considerations
 
-To get all the information about how to populate the CSVs, mandatory fields, descriptions… Please visit the [default schemas](https://github.com/ga4gh-beacon/beacon-v2/tree/main/models/json/beacon-v2-default-model) and [Beacon Specification](https://github.com/ga4gh-beacon/beacon-v2). 
+Most of the mappings between Phenopackets and Beacon models are straightforward. However, some Phenopackets properties do not have a direct equivalent in the Beacon v2 schemas.
 
+When no direct mapping is available, relevant information is preserved in the `notes` field or other appropriate fields.
 
-#### Case Level Data conversion
+The following specific mappings are implemented:
 
-If you are converting with the paramater **case_level_data** to True, this will add data into two collections: **targets** and **caseLevelData**. If you need to export the variants to insert them in another mongoDB, you will need to export these two collections as well, by executing the next commands:
+#### Individuals.diseases.notes
 
-```bash
-docker exec ri-tools-mongo mongoexport --jsonArray --uri "mongodb://root:example@127.0.0.1:27017/beacon?authSource=admin" --collection caseLevelData > caseLevelData.json
-```
-```bash
-docker exec ri-tools-mongo mongoexport --jsonArray --uri "mongodb://root:example@127.0.0.1:27017/beacon?authSource=admin" --collection targets > targets.json
-```
+The following Phenopackets disease properties are stored in the `notes` field:
 
-#### Converting data from CSV files (now from any model)
+- `resolution`
+- `primary_site`
+- `laterality`
+- `excluded`
 
-Before the conversion, please make sure your [conf.py](https://github.com/EGA-archive/beacon2-ri-tools-v2/tree/main/conf/conf.py), is reading the right .csv document(s).
+#### Individuals.info
 
-Execute the next bash script from the root folder in your terminal. All .csv files contained in the specified csv_folder will be transformed into .json:
+The `file.individual_to_file_identifiers` field from Phenopackets is stored in the `info` property of the Beacon Individual.
 
-```bash
-docker exec -it ri-tools python csv_to_bff.py
-```
+#### Biosamples.notes
 
-The Beacon Friendly Format JSONs will be generated in the output_docs folder, with the name of the collection followed by .json extension, e.g. genomicVariations.json. 
+The `biosamples.description` field from Phenopackets is stored in the `notes` field of the Beacon Biosample.
 
-These BFF jsons will be used to populate a mongoDB for beacon usage. To know how to import theme into a Beacon v2, please do as described in [Beacon v2 PI api](https://github.com/EGA-archive/beacon2-pi-api).
+### Handling collection time information
 
-#### Getting your own model schemas to BFF
+The Phenopackets `biosamples.timeOfCollection` property supports several data types:
 
-In case you want to have your own schemas converted and inserted into beacon, this is now possible in RI Tools.
+- `gestationalAge`: Measure of the age of a pregnancy.
+- `Age`: Age represented as an ISO 8601 duration, for example `P40Y10M05D`.
+- `AgeRange`: Age represented as a range.
+- `OntologyClass`: Age represented by an ontology class.
+- `Timestamp`: Specific date and time.
+- `TimeInterval`: Time interval.
 
-First of all, you will need to have datamodel-codegen installed in your local system.
+In contrast, the Beacon schema defines `biosamples.collectionDate` as a string containing the date of biosample collection in ISO 8601 format.
 
-After that, you will be able to generate your schemas' pydantic classes reading from your JSON oficial schemas using the next command:
+To preserve as much information as possible, Beacon Data Tools converts the Phenopackets `timeOfCollection` value into a string and stores it in the Beacon `collectionDate` property.
 
-```bash
-datamodel-codegen --url <url_to_schema> --input-file-type jsonschema --output <entry_type_name.py> --class-name <Entry_type_name_with_capital_letter> --allow-remote-refs
-```
+**Note:** This approach preserves the original information but does not fully correspond to the intended semantic meaning of the Beacon `collectionDate` field for every Phenopackets data type.
 
-Then, create a folder inside *validators folder* and add a new folder with the name for your model and put all the entry types files you generate inside.
+### Running the Phenopackets conversion
 
-For each of these entry types files, you will need to add an import at the beginning:
+Save the Phenopacket JSON file in the following directory:
 
-```bash
-from validators.config import ConfigModel
-```
+[`phenopackets-to-BFF`](https://github.com/EGA-archive/phenopackets-to-BFF)
 
-And then, to the root class of the entry type (the one that you named with the same entry type name and with capital letter), change *BaseModel* to *ConfigModel*, like the following example:
-
-```bash
-class Biosamples(ConfigModel):
-```
-
-After that, you can create your own csv templates, like the example below (change url and name of csv accordingly):
-
-```bash
-docker exec -it ri-tools python jsonschema_to_csv.py https://raw.githubusercontent.com/ga4gh-beacon/beacon-v2/refs/heads/main/models/json/beacon-v2-default-model/biosamples/defaultSchema.json  ./output_docs/biosamples.csv
-```
-And once you have them filled in, save it in the folder you want to read it from with the name of the entry type and generate your BFF json files adding the name of the model for your schemas:
-
-```bash
-docker exec -it ri-tools python csv_to_bff.py -m EUCAIM
-```
-
-### Populating a beacon instance from Phenopackets
-
-This option will convert a Phenopacket v2 into Beacon Friendly Format Biosamples and Individuals models while preserving as much information as possible.
-
-For detailed information about the mapping of properties between Phenopackets and Beacon schemas, please refer to this spreadsheet: [Beacon + Phenopackets Schemas](https://docs.google.com/spreadsheets/d/1DfkV5BwXzOggDl53-ofi7obnHT4O7J-rtUrnhZH2BiE/edit?gid=474476020#gid=474476020).
-
-Most of the mapping between the Phenopackets and Beacon models was straightforward. However, some fields in the Phenopacket schema did not have a direct match in the Beacon schema.
-
-Fields containing important metadata that could not be mapped to a specific Beacon property were stored in the additionalInformation (notes) field to preserve as much information as possible.
-
-**Please bear in mind that this is a beta version. If you encounter issues or have questions, feel free to open an issue in the [GitHub repository](https://github.com/EGA-archive/phenopackets-to-BFF/issues).**
-
-#### Specific Mappings
-
-##### Individuals.diseases.notes:
-
-The following Phenopacket fields related to diseases were saved in the notes field:
-
-- resolution
-- primary_site
-- laterality
-- excluded
-
-##### Individuals.info:
-
-The file.individual_to_file_identifiers field from Phenopackets is saved in the info property of the Beacon individual.
-
-##### Biosamples.notes:
-
-The biosamples.description field is stored in the notes field of the Beacon biosample.
-
-#### Handling collectionData
-
-The biosamples.timeOfCollection property in Phenopackets supports various data types, including:
-
-- gestationalAge: Measure of the age of a pregnancy
-- Age: Age as an ISO8601 duration (e.g., P40Y10M05D)
-- AgeRange: Age within a given range
-- OntologyClass: Age as an ontology class
-- Timestamp: Specific date and time
-- TimeInterval: Time interval
-
-In contrast, the Beacon schema defines biosamples.collectionDate as the "Date of biosample collection in ISO8601 format" and expects a simple string.
-
-To maximize data retention, the tool converts the collectionData from Phenopackets to a string and stores it in the collectionDate property of Beacon. While this approach does not fully align with the intended collectionDate field usage, it ensures valuable data is not lost.
-
-#### Converting data from phenopackets
-
-To convert a phenopacket into Biosamples and Individuals schemas first save the phenopacket in this folder: [phenopackets-to-BFF](https://github.com/EGA-archive/beacon2-ri-tools-v2/tree/main/phenopackets-to-BFF). 
-
-And then run: 
+Then execute:
 
 ```bash
 docker exec phenopackets-to-BFF python working-w-phenopackets.py /usr/src/app/examples/phenopacket.json datasetId
 ```
-To link the *biosamples* and *individuals* information extracted from the Phenopackets to a dataset in the Beacon, 
-please make sure to include **the same datasetId in the query as the one defined in the dataset model.**
 
-If your beacon does not contain dataset information, simply run: 
+Replace `datasetId` with the identifier of the dataset to which the generated Biosamples and Individuals should be linked.
+
+To generate the records without associating them with a dataset, execute:
 
 ```bash
 docker exec phenopackets-to-BFF python working-w-phenopackets.py /usr/src/app/examples/phenopacket.json
 ```
 
-Bear in mind that the path **/usr/src/app/examples** must remain unchanged. 
+**Important:** The path `/usr/src/app/examples` must remain unchanged.
 
-You'll find your BFFs in the same folder where you saved the phenopacket, [phenopackets-to-BFF](https://github.com/EGA-archive/beacon2-ri-tools-v2/tree/main/phenopackets-to-BFF).
+The resulting BFF files will be generated in the Phenopackets conversion directory.
 
-### Removing a dataset
+**Development status:** This functionality is currently considered beta. If you encounter problems or have questions, please open an issue in the [Phenopackets-to-BFF repository](https://github.com/EGA-archive/phenopackets-to-BFF/issues).
 
-If you wish, for some reason, delete a dataset from your entire database (all the collections) you can by executing the next command:
+# MongoDB Data Management
+
+Beacon Data Tools supports direct interaction with MongoDB to populate and manage Beacon records.
+
+The following sections describe how to export, remove and update records.
+
+## Data Persistence
+
+All parsed variants are inserted into the configured MongoDB database.
+
+By default, records are stored in the `beacon` database, although this depends on your configuration.
+
+MongoDB data is persistent:
+
+- Once records are inserted, they remain stored until explicitly updated or deleted.
+- Running a conversion again can add new records alongside previously inserted records.
+- Exporting a collection retrieves the records currently stored in that collection, regardless of when they were inserted.
+
+**Important:** Exporting a MongoDB collection does not automatically restrict the output to the records generated during the latest conversion.
+
+If you want to export only a newly processed dataset, make sure the collection contains only the records you intend to export or use an appropriate filtering strategy.
+
+## Exporting Records
+
+If you have populated MongoDB using the VCF conversion pipeline and want to export the genomic variations as a BFF JSON file, you can use `mongoexport`.
+
+For example:
 
 ```bash
-docker exec ri-tools python remove_dataset.py
+docker exec data-tools-mongo mongoexport \
+    --jsonArray \
+    --uri "mongodb://root:example@127.0.0.1:27017/beacon?authSource=admin" \
+    --collection genomicVariations \
+    > genomicVariations.json
 ```
 
-Note that the dataset removed will be the one with the name that you declare the variable **datasetId** in the conf file has.
+This command exports the `genomicVariations` collection into a JSON array.
 
-##### Avoiding duplication and incremental load
+The output file will be saved in the directory from which the command is executed.
 
-All the scripts have been updated to avoid duplications in the database.
-The conversion from vcf now also allows to do an incremental load of the case level data. The variants, though, will be kept prioritising the one that was already in the database.
+If you want to save the exported file in `output_docs`, specify the corresponding output path.
 
-### Updating record(s)
+### Exporting case-level data
 
-After having set the configuration parameters for **record_type** and **collection_name** in conf.py (see configuration above), you need to have a file in [json records to update folder](https://github.com/EGA-archive/beacon-data-tools/tree/main/files/updated_json) called **update.json**. Inside this file, you can have one record or more (remember to have them in a list between braces) with a valid beacon v2 json with an id and datasetId that matches an id and datasetId that is already in the database. The already existing record in mongoDB will be updated with all the fields that this updated json has and will also keep the remaining fields even if they are not in the updated json. After that, execute the next command to update all the records inside the file:
+If case-level data was enabled during VCF conversion, you must also export the `caseLevelData` and `targets` collections.
+
+Export `caseLevelData`:
 
 ```bash
-docker exec ri-tools python update_record.py
+docker exec data-tools-mongo mongoexport \
+    --jsonArray \
+    --uri "mongodb://root:example@127.0.0.1:27017/beacon?authSource=admin" \
+    --collection caseLevelData \
+    > caseLevelData.json
 ```
 
-Note that if the json doesn't match the Beacon v2 specification, the execution will complain.
+Export `targets`:
 
-### Version notes
+```bash
+docker exec data-tools-mongo mongoexport \
+    --jsonArray \
+    --uri "mongodb://root:example@127.0.0.1:27017/beacon?authSource=admin" \
+    --collection targets \
+    > targets.json
+```
 
-* Other file names and distribution of folder and files is not supported.
+Make sure all required collections are exported when migrating a Beacon database containing case-level information.
 
-### Acknowledgements
+## Removing a Dataset
 
-Thanks to all the [EGA archive](https://ega-archive.org/) team, and specially: 
-* Jordi Rambla, for guiding, supporting, helping and making possible the development of this tool.
+Beacon Data Tools provides a script to remove a dataset and its associated records from the database.
+
+To remove the dataset configured in `conf.py`, execute:
+
+```bash
+docker exec data-tools python remove_dataset.py
+```
+
+Alternatively, specify the dataset identifier:
+
+```bash
+docker exec data-tools python remove_dataset.py --datasetId MY_DATASET
+```
+
+The script uses the configured dataset identifier by default.
+
+**Warning:** Removing a dataset is a destructive operation. Make sure that you have selected the correct dataset identifier and that you have a backup of any information you may need.
+
+## Updating Existing Records
+
+Beacon Data Tools supports updating existing Beacon records using a JSON file.
+
+### Preparing the update file
+
+First, configure the following parameters in `conf.py`:
+
+```python
+record_type = 'genomicVariation'
+collection_name = 'genomicVariations'
+```
+
+Then create a JSON file named:
+
+```text
+update.json
+```
+
+Place the file in:
+
+```text
+files/updated_json/
+```
+
+The file must contain one or more valid Beacon v2 JSON records inside a JSON array.
+
+Each record must include:
+
+- An `id` matching an existing record in MongoDB.
+- A `datasetId` matching the dataset associated with the existing record.
+
+For example:
+
+```json
+[
+  {
+    "id": "record_001",
+    "datasetId": "MY_DATASET",
+    "info": {
+      "updated": true
+    }
+  }
+]
+```
+
+The example illustrates the structure only; the record must also contain valid properties for its corresponding Beacon model.
+
+### Running the update
+
+Once the update file has been prepared, execute:
+
+```bash
+docker exec data-tools python update_record.py
+```
+
+The script reads the records from `update.json` and updates the corresponding documents in MongoDB.
+
+The update operation modifies the fields provided in the JSON file while preserving the existing fields that are not included in the update.
+
+If the JSON document does not comply with the corresponding Beacon v2 model, the conversion will raise an exception.
+
+# Using Custom Beacon Models
+
+Beacon Data Tools allows users to work with custom Beacon data models in addition to the standard GA4GH model.
+
+This functionality makes it possible to generate BFF documents using schemas developed for specific projects or implementations.
+
+To use a custom model, you must first generate the corresponding Pydantic classes and integrate them into the validators directory.
+
+## Prerequisites
+
+Install [`datamodel-code-generator`](https://github.com/koxudaxi/datamodel-code-generator) in your local environment.
+
+## Generate Pydantic classes
+
+Use the following command to generate Pydantic classes from an official JSON schema:
+
+```bash
+datamodel-codegen \
+    --url <url_to_schema> \
+    --input-file-type jsonschema \
+    --output <entry_type_name.py> \
+    --class-name <Entry_type_name_with_capital_letter> \
+    --allow-remote-refs
+```
+
+Replace the placeholders with the URL of your JSON schema, the output Python file and the desired class name.
+
+## Integrate the generated classes
+
+Create a new directory inside the `validators` directory using the name of your custom model.
+
+For example:
+
+```text
+validators/
+├── config.py
+├── ga4gh/
+└── EUCAIM/
+```
+
+Place the generated Pydantic classes inside the new directory.
+
+For each generated entry type file, add the following import:
+
+```python
+from validators.config import ConfigModel
+```
+
+Then modify the root class of the generated entry type, replacing `BaseModel` with `ConfigModel`.
+
+For example:
+
+```python
+class Biosamples(ConfigModel):
+```
+
+This ensures that the custom model uses the configuration and validation behaviour expected by Beacon Data Tools.
+
+## Generate CSV templates
+
+Once the custom model has been integrated, you can generate CSV templates from its JSON schemas.
+
+For example:
+
+```bash
+docker exec -it data-tools python jsonschema_to_csv.py \
+    https://raw.githubusercontent.com/ga4gh-beacon/beacon-v2/refs/heads/main/models/json/beacon-v2-default-model/biosamples/defaultSchema.json \
+    ./output_docs/biosamples.csv
+```
+
+Replace the schema URL with the corresponding schema for your custom model.
+
+After generating the templates:
+
+1. Fill in the CSV files with your data.
+2. Save them in the directory configured in `csv_folder`.
+3. Make sure the filenames correspond to the expected entry types.
+4. Run the CSV conversion script using the custom model name.
+
+For example:
+
+```bash
+docker exec -it data-tools python csv_to_bff.py -m EUCAIM
+```
+
+The generated JSON documents will follow the custom model schemas and validation rules.
+
+# Important Notes
+
+## Output files and execution behaviour
+
+Each new conversion starts a fresh output.
+
+Previously, a second execution using `--json` could append data to an existing output file, silently accumulating duplicate variants.
+
+This behaviour has been changed.
+
+If you need to preserve the results from multiple executions, specify a different output directory for each run.
+
+For large VCF datasets, consider using `--jsonl` instead of `--json`.
+
+## Input and output paths
+
+The command-line arguments follow these general conventions:
+
+- Output arguments expect directory paths.
+- File arguments expect file paths.
+- Input arguments can accept either directories or file paths, depending on the script.
+
+For the `genomicVariations_vcf.py` script, the input must point to a VCF file ending in `.vcf.gz`, or a wildcard pattern matching files with that extension.
+
+For example:
+
+```bash
+docker exec -it data-tools python genomicVariations_vcf.py \
+    --input "files/vcf/files_to_read/*.vcf.gz"
+```
+
+For the other conversion scripts, input files can be specified as CSV files.
+
+If a directory is provided instead of an individual CSV file, the default filename for the corresponding entry type will be used. For example, `analyses_csv` resolves to `analyses.csv`.
+
+**Docker volume consideration:** Make sure that large input files are located in directories correctly mounted into the container. Otherwise, Docker storage limitations may affect processing, particularly when handling large VCF files.
+
+## File and directory structure
+
+Beacon Data Tools expects the repository's predefined file and directory structure.
+
+Changing the names or locations of required files and directories may prevent the scripts from finding their inputs, templates or configuration files.
+
+Unless explicitly supported through configuration parameters, use the original directory structure.
+
+# Acknowledgements
+
+Beacon Data Tools has been developed thanks to the support and contributions of the [EGA Archive](https://ega-archive.org/) team.
+
+Special thanks to:
+
+- **Jordi Rambla**, for his guidance, support and invaluable contribution to making this project possible.
+
+We would also like to thank the GA4GH Beacon community and all contributors to the Beacon v2 specifications and data models.
+

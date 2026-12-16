@@ -5,10 +5,10 @@ networks:
 
 services:
 
-  beacon-ri-tools-v2:
+  beacon-data-tools:
     build:
       context: ./
-    container_name: ri-tools
+    container_name: data-tools
     volumes:
       - ./refgen-data:/opt/refgen-data
       - ./output_docs:/usr/src/app/output_docs
@@ -31,7 +31,7 @@ services:
     #command: --wiredTigerCacheSizeGB 4
     #command: --wiredTigerCacheSizeGB 4 --sslMode requireSSL --tlsCertificateKeyFile test-server1.pem --tlsCAFile test-ca.pem
     hostname: mongo
-    container_name: ri-tools-mongo
+    container_name: data-tools-mongo
     environment:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: example
